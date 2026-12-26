@@ -17,20 +17,54 @@ const defaultBase = repository.endsWith(".github.io")
   ? "/"
   : `/${repository.split("/")[1] || "emby-gateway-doc"}/`;
 
+/** 文档已经迁到新站，这里只留跳转页 */
+const newSite = "https://novafeiyue.github.io/";
+
 /**
- * 已下线页面 → 新地址。
- * GitHub Pages 没有服务端重定向，构建结束时为每个旧地址写一个跳转页，
- * 保住已被收录和被用户收藏的链接。
+ * 旧地址 → 新站的地址，与新站仓库的 docs/gateway-redirects.json 一致。空字符串是首页。
+ * GitHub Pages 没有服务端重定向，构建结束时为每个旧地址写一个跳转页，盖掉原来的正文。
  */
 const redirects: Record<string, string> = {
-  "guide/features-overview": "/guide/introduction",
-  "guide/architecture": "/guide/introduction#工作原理",
-  "guide/basic-configuration": "/guide/quick-start#完成第一条播放链路",
-  "guide/glossary": "/guide/concepts",
-  "guide/route-matching-rules": "/guide/emby-sources#路由规则",
-  "guide/ui-screenshot-plan": "/guide/management-ui",
-  "reference/routing-and-failover": "/guide/routing-and-pool",
-  "assets/images/README": "/"
+  "": "gateway/",
+  "changelog": "gateway/docs/changelog/",
+  "guide/introduction": "gateway/docs/",
+  "guide/quick-start": "gateway/docs/install/",
+  "guide/deployment": "gateway/docs/install/",
+  "guide/management-ui": "gateway/docs/settings/",
+  "guide/concepts": "gateway/docs/terms/",
+  "guide/emby-sources": "gateway/docs/routes/",
+  "guide/path-mapping": "gateway/docs/path-mapping/",
+  "guide/routing-and-pool": "gateway/docs/pools/",
+  "guide/backend-configuration": "gateway/docs/storage/",
+  "guide/backend-s3-cdn": "gateway/docs/s3/",
+  "guide/gdrive-worker": "gateway/docs/google-drive/",
+  "guide/backend-local": "gateway/docs/local/",
+  "guide/backend-123": "gateway/docs/pan123/",
+  "guide/backend-115": "gateway/docs/pan115/",
+  "guide/backend-http-resolver": "gateway/docs/resolver/",
+  "guide/strm-guide": "gateway/docs/strm/",
+  "guide/file-browser": "gateway/docs/browser/",
+  "guide/pan123-transcode": "gateway/docs/transcode/",
+  "guide/security": "gateway/docs/security/",
+  "guide/security-records": "gateway/docs/records/",
+  "guide/security-alerts": "gateway/docs/alerts/",
+  "guide/notification": "gateway/docs/alerts/",
+  "guide/dashboard": "gateway/docs/dashboard/",
+  "ops/observability": "gateway/docs/monitoring/",
+  "guide/system-logs": "gateway/docs/logs/",
+  "guide/system-settings": "gateway/docs/settings/",
+  "ops/database-maintenance": "gateway/docs/database/",
+  "guide/license": "gateway/docs/license/",
+  "ops/troubleshooting": "gateway/docs/troubleshooting/",
+  "reference/cli-env": "gateway/docs/cli/",
+  "guide/features-overview": "gateway/docs/",
+  "guide/architecture": "gateway/docs/",
+  "guide/basic-configuration": "gateway/docs/first-route/",
+  "guide/glossary": "gateway/docs/terms/",
+  "guide/route-matching-rules": "gateway/docs/routes/",
+  "guide/ui-screenshot-plan": "gateway/docs/settings/",
+  "reference/routing-and-failover": "gateway/docs/pools/",
+  "assets/images/README": "gateway/docs/"
 };
 
 function toCanonicalUrl(relativePath: string) {
@@ -41,20 +75,20 @@ function toCanonicalUrl(relativePath: string) {
   return `${siteUrl}/${clean}`;
 }
 
-function redirectPage(base: string, to: string) {
-  const target = `${base.replace(/\/$/, "")}${to}`;
-  const canonical = `${siteUrl}${to.split("#")[0]}`;
+function redirectPage(to: string) {
+  const target = newSite + to;
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>页面已迁移 | ${siteTitle}</title>
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="${canonical}">
-<meta http-equiv="refresh" content="0; url=${encodeURI(target)}">
-<script>location.replace(${JSON.stringify(target)} + location.search)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞跃网关文档已迁移</title>
+<link rel="canonical" href="${target}">
+<meta http-equiv="refresh" content="0; url=${target}">
+<meta name="google-site-verification" content="syCor37aAP06jJ1DTnTTwb4rbyVQy6CVbx9y4cL-wjY">
+<script>location.replace(${JSON.stringify(target)})</script>
 </head>
-<body><p>本页已迁移至 <a href="${encodeURI(target)}">${target}</a>。</p></body>
+<body><p>飞跃网关的文档已迁移到 <a href="${target}">${target}</a>。</p></body>
 </html>
 `;
 }
@@ -191,11 +225,16 @@ export default defineConfig({
     ];
   },
   async buildEnd(config) {
+    // 新加了页面却没有登记跳转时让构建失败，避免旧正文又发布出去
+    const missing = config.pages.map((page) => page.replace(/(^|\/)index\.md$|\.md$/, "$1")).filter((page) => !(page in redirects));
+    if (missing.length) throw new Error(`没有登记跳转：${missing.join("、")}`);
+    // 对照表里没有的地址由 404 页带到网关文档首页
+    const pages = { ...redirects, 404: "gateway/docs/" };
     await Promise.all(
-      Object.entries(redirects).map(async ([from, to]) => {
-        const file = join(config.outDir, `${from}.html`);
+      Object.entries(pages).map(async ([from, to]) => {
+        const file = join(config.outDir, `${from || "index"}.html`);
         await mkdir(dirname(file), { recursive: true });
-        await writeFile(file, redirectPage(config.site.base, to), "utf8");
+        await writeFile(file, redirectPage(to), "utf8");
       })
     );
   },
