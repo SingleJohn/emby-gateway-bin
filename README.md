@@ -2,6 +2,8 @@
 
 Feiyue Emby Gateway（飞跃 Emby 网关）的官网与文档站，使用 VitePress 构建。
 
+> 文档已迁移到 https://novafeiyue.github.io/fyms-site/gateway/ 。这里只发布跳转页，旧地址和新地址的对照在 `docs/.vitepress/config.ts` 的 `redirects` 中。`docs/` 里的正文不再更新，也不会发布。
+
 站点地址：https://gateway-doc.henhendeaini.com/
 
 ## 本地开发
@@ -20,4 +22,4 @@ npm run docs:preview  # 预览构建产物
 - `docs/index.md`：官网首页，内容在 `docs/.vitepress/theme/components/home/HomePage.vue`
 - `docs/guide/`、`docs/ops/`、`docs/reference/`：文档正文，侧栏在 `docs/.vitepress/config.ts`
 - `docs/public/shots/`：管理界面截图，每张都有 `*.light.webp` 与 `*.dark.webp` 两版，文中用 `<Shot name="..." />` 引用
-- 已下线页面的旧地址在 `config.ts` 的 `redirects` 中登记，构建时自动生成跳转页
+- 所有旧地址都在 `config.ts` 的 `redirects` 中登记，构建时自动生成跳转页，盖掉原来的正文
