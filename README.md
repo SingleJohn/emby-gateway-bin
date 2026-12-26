@@ -1,3 +1,5 @@
+> **飞跃网关已搬家 / FeiYue Gateway has moved** · [下载 v2.1.0 / Download v2.1.0](https://github.com/NovaFeiYue/feiyue-gateway/releases/tag/v2.1.0) · Docker `novafeiyue/gateway` · [升级前请备份 / Back up before upgrading](https://novafeiyue.github.io/fyms-site/gateway/docs/upgrade/)
+
 # emby-gateway-doc
 
 Feiyue Emby Gateway（飞跃 Emby 网关）的官网与文档站，使用 VitePress 构建。
