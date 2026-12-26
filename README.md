@@ -2,7 +2,7 @@
 
 Feiyue Emby Gateway（飞跃 Emby 网关）的官网与文档站，使用 VitePress 构建。
 
-> 文档已迁移到 https://novafeiyue.github.io/fyms-site/gateway/ 。这里只发布跳转页，旧地址和新地址的对照在 `docs/.vitepress/config.ts` 的 `redirects` 中。`docs/` 里的正文不再更新，也不会发布。
+> 文档已迁移到 https://novafeiyue.github.io/gateway/ 。这里只发布跳转页，旧地址和新地址的对照在 `docs/.vitepress/config.ts` 的 `redirects` 中。`docs/` 里的正文不再更新，也不会发布。
 
 站点地址：https://gateway-doc.henhendeaini.com/
 

@@ -18,7 +18,7 @@ const defaultBase = repository.endsWith(".github.io")
   : `/${repository.split("/")[1] || "emby-gateway-doc"}/`;
 
 /** 文档已经迁到新站，这里只留跳转页 */
-const newSite = "https://novafeiyue.github.io/fyms-site/";
+const newSite = "https://novafeiyue.github.io/";
 
 /**
  * 旧地址 → 新站的地址，与新站仓库的 docs/gateway-redirects.json 一致。空字符串是首页。
